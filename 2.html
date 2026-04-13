@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Garden - Анализ</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <style>
+        :root {
+            --bg-green: #f1f8e9;
+            --main-green: #4caf50;
+            --dark-green: #2e7d32;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-green);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark-green);
+        }
+
+        #status-label {
+            margin-bottom: 15px;
+            font-weight: bold;
+            padding: 10px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Контейнер для веб-камеры (Teachable Machine вставит сюда Canvas) */
+        #webcam-container {
+            width: 300px;
+            height: 300px;
+            border-radius: 30px;
+            overflow: hidden;
+            border: 5px solid var(--white);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            background: #000;
+        }
+
+        #webcam-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover;
+        }
+
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: var(--main-green);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-back {
+            background: none;
+            color: var(--main-green);
+            border: 2px solid var(--main-green);
+            box-shadow: none;
+        }
+
+        #results-card {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--white);
+            border-radius: 25px;
+            width: 100%;
+            max-width: 300px;
+            display: none;
+            border: 2px solid var(--main-green);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="status-label">Нажмите "Старт" для запуска ИИ</div>
+
+    <div id="webcam-container"></div>
+
+    <div class="controls">
+        <button type="button" id="start-btn" onclick="init()">🚀 Запустить ИИ</button>
+        <button type="button" class="btn-back" onclick="window.location.href='1.html'">Назад</button>
+    </div>
+
+    <div id="results-card">
+        <h3 id="class-name" style="margin: 0; color: var(--dark-green);">...</h3>
+        <p id="advice-text" style="margin-top: 10px; font-size: 14px;"></p>
+    </div>
+
+    <script type="text/javascript">
+        // Твоя ссылка на модель
+        const URL = "https://teachablemachine.withgoogle.com/models/J8FXAOiBN/";
+
+        let model, webcam, labelContainer, maxPredictions;
+
+        async function init() {
+            const status = document.getElementById("status-label");
+            const startBtn = document.getElementById("start-btn");
+            
+            status.innerText = "Загрузка модели...";
+            startBtn.disabled = true;
+
+            const modelURL = URL + "model.json";
+            const metadataURL = URL + "metadata.json";
+
+            try {
+                model = await tmImage.load(modelURL, metadataURL);
+                maxPredictions = model.getTotalClasses();
+
+                // Настройка камеры
+                const flip = true; 
+                webcam = new tmImage.Webcam(300, 300, flip); 
+                await webcam.setup(); // Запрос доступа
+                await webcam.play();
+                window.requestAnimationFrame(loop);
+
+                // Отображение
+                document.getElementById("webcam-container").appendChild(webcam.canvas);
+                document.getElementById("results-card").style.display = "block";
+                status.innerText = "Анализ в реальном времени";
+                status.style.color = "green";
+            } catch (e) {
+                status.innerText = "Ошибка доступа к камере";
+                status.style.color = "red";
+                console.error(e);
+            }
+        }
+
+        async function loop() {
+            webcam.update();
+            await predict();
+            window.requestAnimationFrame(loop);
+        }
+
+        async function predict() {
+            const prediction = await model.predict(webcam.canvas);
+            
+            // Находим самый вероятный класс
+            let bestClass = "";
+            let highestProb = 0;
+
+            for (let i = 0; i < maxPredictions; i++) {
+                if (prediction[i].probability > highestProb) {
+                    highestProb = prediction[i].probability;
+                    bestClass = prediction[i].className;
+                }
+            }
+
+            // Выводим результат и совет
+            const nameEl = document.getElementById("class-name");
+            const adviceEl = document.getElementById("advice-text");
+
+            nameEl.innerText = bestClass;
+
+            // Твои 4 класса
+            if (bestClass === "Class 1") {
+                adviceEl.innerHTML = "✅ <b>Здоровое растение!</b><br>Всё отлично.";
+            } else if (bestClass === "Class 2") {
+                adviceEl.innerHTML = "💧 <b>Полив 2р в неделю.</b><br>Следите за почвой.";
+            } else if (bestClass === "Class 3") {
+                adviceEl.innerHTML = "⚠️ <b>Много поливаете!</b><br>Уменьшите полив.";
+            } else if (bestClass === "Class 4") {
+                adviceEl.innerHTML = "🥀 <b>Поливайте чаще!</b><br>Растение сохнет.";
+            }
+        }
+    </script>
+</body>
+</html>

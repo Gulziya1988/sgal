@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Garden AI</title>
+    <style>
+        :root {
+            --bg-green: #f1f8e9; /* Очень светло-зеленый */
+            --main-green: #4caf50; /* Основной травяной */
+            --dark-green: #2e7d32; /* Темно-зеленый для текста */
+            --white: #ffffff;
+            --light-sage: #c8e6c9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-green);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--dark-green);
+        }
+
+        header {
+            text-align: center;
+            padding: 50px 20px 20px;
+        }
+
+        .logo {
+            font-size: 70px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 4px 5px rgba(0,0,0,0.1));
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0;
+            color: var(--dark-green);
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #689f38;
+            margin-top: 5px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* Карточка с кнопкой */
+        .action-card {
+            background: var(--white);
+            border-radius: 30px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.15);
+            border: 1px solid var(--light-sage);
+        }
+
+        .btn-scan {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background-color: var(--main-green);
+            color: white;
+            text-decoration: none;
+            padding: 22px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+            border: none;
+        }
+
+        .btn-scan:active {
+            transform: scale(0.95);
+            background-color: var(--dark-green);
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.2);
+        }
+
+        /* Информационные блоки */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: var(--light-sage);
+            padding: 15px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--dark-green);
+            font-weight: 500;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 40px 20px;
+            font-size: 13px;
+            color: #8bc34a;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🌿</div>
+        <h1>Smart Garden</h1>
+        <p class="subtitle">Твой цифровой садовник</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="action-card">
+            <p style="margin-bottom: 25px; line-height: 1.5;">
+                Направьте камеру на растение, чтобы получить мгновенную рекомендацию
+            </p>
+            
+            <a href="2.html" class="btn-scan">
+                <span>📸</span> Сканировать растение
+            </a>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-box">
+                💧 Полив<br>и влажность
+            </div>
+            <div class="info-box">
+                ☀️ Свет<br>и тепло
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2026 Зеленый Помощник
+    </footer>
+
+</body>
+</html>
